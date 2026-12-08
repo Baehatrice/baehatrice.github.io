@@ -2,7 +2,30 @@
 // change handlers; rendering alone never modifies the stored project.
 window.projectPage = (() => {
   const defaults = { text: 'left', hero: false, flip: false };
+  function applyWorkBackground(doc, presentation = {}) {
+    const root = doc.documentElement;
+    const color = /^#[0-9a-f]{6}$/i.test(presentation.backgroundColor || '') ? presentation.backgroundColor : '';
+    const image = presentation.background || '';
+    const hasImage = /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/i.test(image);
+    if (!doc.getElementById('work-background-rules')) {
+      const style = doc.createElement('style');
+      style.id = 'work-background-rules';
+      style.textContent = `
+        html[data-work-color] body, html[data-work-color] .paper {background-color:var(--work-bg-color)!important}
+        html[data-work-surface] .paper, html[data-work-surface] body:not(:has(.paper)) {background-image:var(--work-bg-image,none)!important;background-size:cover;background-position:center;background-blend-mode:normal}
+        html[data-work-surface] .paper > canvas {display:none!important}
+      `;
+      doc.head.append(style);
+    }
+    root.toggleAttribute('data-work-color', Boolean(color));
+    root.toggleAttribute('data-work-surface', Boolean(color || hasImage || image === 'none'));
+    if (color) root.style.setProperty('--work-bg-color', color);
+    else root.style.removeProperty('--work-bg-color');
+    if (hasImage) root.style.setProperty('--work-bg-image', 'url("' + image + '")');
+    else root.style.removeProperty('--work-bg-image');
+  }
   function render(root, project, edit) {
+    applyWorkBackground(root.ownerDocument, project.presentation);
     const doc=root.ownerDocument, layout={...defaults,...project.presentation};
     const make=(tag,text)=>{const node=doc.createElement(tag);if(text!=null)node.textContent=text;return node};
     function writable(node,write,label) {
@@ -70,3 +93,4 @@ if(window.initialWorks){
   if(project&&body){const source=document.querySelector('template#project-source');if(source)body.replaceChildren(source.content.cloneNode(true));projectPage.render(body,project);document.title=project.title+' · Baehatrice';
     const editLink=document.createElement('a');editLink.className='edit-work-link';editLink.href='/studio?work='+encodeURIComponent(project.id);editLink.textContent='Edit work ↗';body.after(editLink)}
 }
+
