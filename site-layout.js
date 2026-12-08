@@ -1,6 +1,6 @@
 window.SiteLayout=(()=>{
  const fonts={site:'inherit',serif:'Georgia, serif',sans:'Arial, sans-serif',mono:'ui-monospace, monospace'};
- const roles={title:'작품 제목',notes:'소개 · 작품 정보',media:'대표 미디어',body:'본문 · 갤러리'};
+ const roles={title:'작품 제목',notes:'작품 소개',period:'기간',medium:'매체',role:'역할',organizer:'주최 기관',media:'대표 미디어',body:'본문 · 갤러리'};
  const part=(x,y,w,h,size=0,font='site')=>({x,y,w,h,size,font});
  const presets={
  original:{name:'기존 작품',original:true,parts:{title:part(0,0,8,2),notes:part(0,3,8,5),media:part(9,0,15,9),body:part(0,10,24,8)}},
@@ -25,20 +25,51 @@ window.SiteLayout=(()=>{
  }
  function background(doc,value){if(!value)return;const bg=doc.querySelector('.paper')||doc.body;
    bg.style.backgroundImage=value==='none'?'none':'url("'+value+'")';bg.style.backgroundSize='cover';bg.style.backgroundPosition='center';bg.querySelectorAll(':scope > canvas').forEach(c=>c.style.display='none');bg.classList.add('studio-background')}
- function layout(root,t){
-   if(!t||t.original||root.querySelector(':scope > .studio-grid'))return;
-   const doc=root.ownerDocument,grid=doc.createElement('div');grid.className='studio-grid';
-   const title=root.querySelector('h1'),notes=root.querySelector('.project-flip,.project-intro');
-   const media=root.querySelector('.project-hero,.image-gallery,.portfolio-slideshow,figure,video,iframe,img');
-   const box={};for(const k of Object.keys(roles)){box[k]=doc.createElement('section');box[k].className='studio-slot';box[k].dataset.slot=k}
-   if(title)box.title.append(title);if(notes)box.notes.append(notes);if(media)box.media.append(media);
-   box.body.append(...root.childNodes);
-   for(const k of Object.keys(roles).sort((a,b)=>t.parts[a].y-t.parts[b].y||t.parts[a].x-t.parts[b].x)){
-     const s=t.parts[k],node=box[k];node.style.gridColumn=(s.x+1)+' / span '+s.w;node.style.gridRow=(s.y+1)+' / span '+s.h;
-     if(s.size)node.style.setProperty('--slot-size',s.size+'px');if(s.font!=='site')node.style.setProperty('--slot-font',fonts[s.font]);grid.append(node)
-   }
-   root.append(grid)
+ const fieldLabels={period:'기간',medium:'매체',role:'역할',organizer:'주최 기관'};
+ const aliases={period:['기간','제작 시기','제작 기간','period','date','duration'],medium:['매체','medium','media'],role:['역할','담당','role'],organizer:['주최','주최 기관','주최기관','organizer','host']};
+ const fieldKey=label=>Object.keys(aliases).find(k=>aliases[k].some(a=>a.replace(/\s/g,'')===String(label).toLowerCase().replace(/\s/g,'')));
+ function normalize(t){
+   const base=t.parts.notes;
+   if(!t.parts.period){const boundary=base.y+base.h;for(const [key,p] of Object.entries(t.parts))if(key!=='notes'&&p.y>=boundary)p.y+=8}
+   for(const [i,k] of Object.keys(fieldLabels).entries())if(!t.parts[k])t.parts[k]={...base,y:Math.min(80,base.y+base.h+i*2),h:2,size:0};
+   return t
  }
- return {presets,fonts,roles,layout,preparePage,applyPage,background}
+ function layout(root,t,project={},editing=false){
+   if(!t||root.querySelector(':scope > .studio-grid'))return;
+   normalize(t);const doc=root.ownerDocument,make=tag=>doc.createElement(tag);
+   const title=root.querySelector('h1'),intro=root.querySelector('.project-intro'),notes=root.querySelector('.project-flip')||intro;
+   let media=root.querySelector('.project-hero')||root.querySelector('.image-gallery,.portfolio-slideshow,figure,video,iframe,img');
+   const slots={title,notes,media};const facts=intro?.querySelector('.project-facts');
+   for(const k of Object.keys(fieldLabels)){
+     const dt=[...(facts?.querySelectorAll('dt')||[])].find(n=>fieldKey(n.textContent)===k), dd=dt?.nextElementSibling;
+     const fallback=k==='period'?project.date:'';
+     if(!dd&&!fallback&&!editing)continue;
+     const dl=make('dl');dl.className='project-facts';const label=dt||make('dt'),v=dd||make('dd');
+     if(!dt)label.textContent=fieldLabels[k];if(!dd)v.textContent=fallback||(editing?'—':'');dl.append(label,v);slots[k]=dl
+   }
+   if(t.original){
+     let after=notes||title;for(const k of Object.keys(fieldLabels)){if(slots[k]&&after){after.after(slots[k]);after=slots[k]}}
+     const body=root.querySelector('small,p:not(.project-intro p),[grid-col]:last-child')||root;
+     if(editing){Object.entries({...slots,body}).forEach(([k,n])=>{if(n)n.dataset.editSlot=k});}
+     return
+   }
+   const grid=make('div');grid.className='studio-grid';
+   const boxes={};for(const k of Object.keys(roles)){
+     const n=make('section');n.className='studio-slot';n.dataset.slot=k;if(editing)n.dataset.editSlot=k;
+     const child=slots[k];if(child)n.append(child);boxes[k]=n;
+   }
+   boxes.body.append(...root.childNodes);
+   for(const k of Object.keys(roles).sort((a,b)=>t.parts[a].y-t.parts[b].y||t.parts[a].x-t.parts[b].x)){
+     const n=boxes[k],s=t.parts[k];if(!n.hasChildNodes()&&!editing)continue;
+     n.style.gridColumn=(s.x+1)+' / span '+s.w;n.style.gridRow=(s.y+1)+' / span '+s.h;
+     if(s.size)n.style.setProperty('--slot-size',s.size+'px');if(s.font!=='site')n.style.setProperty('--slot-font',fonts[s.font]);
+     if(k==='media'&&['16/9','4/3','1/1','3/4','9/16'].includes(s.ratio)){
+       n.style.aspectRatio=s.ratio;n.style.overflow='hidden';n.style.alignSelf='start';
+       const item=n.firstElementChild;if(item){item.style.cssText+=';width:100%;height:100%;margin:0;object-fit:cover';for(const img of item.querySelectorAll('img,video,iframe'))img.style.cssText+=';width:100%;height:100%;object-fit:cover'}
+     }
+     grid.append(n)
+   }root.append(grid)
+ }
+ return {presets,fonts,roles,normalize,layout,preparePage,applyPage,background}
 })();
 

@@ -9,6 +9,6 @@
  const work=(window.initialWorks||[]).find(v=>v.id.toLowerCase()===projectId.toLowerCase());
  const settings=state.pages?.[page];if(settings&&page!=='works')SiteLayout.applyPage(document,settings);
  SiteLayout.background(document,settings?.bg||work?.presentation?.background||state.backgrounds?.[work?.id]||state.backgrounds?.site);
- if(work&&!page){const root=document.querySelector('bodycopy'),id=work.presentation?.template||state.assignments?.[work.id]||'original',t=state.templates?.[id]||SiteLayout.presets[id];if(root)SiteLayout.layout(root,t)}
+ if(work&&!page){const root=document.querySelector('bodycopy'),id=work.presentation?.template||state.assignments?.[work.id]||'original',t=state.templates?.[id]||SiteLayout.presets[id];if(root)SiteLayout.layout(root,t,work)}
  }).catch(()=>{});
 })();
