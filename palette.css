@@ -1,0 +1,9 @@
+html[data-palette] body{background-color:var(--paper)!important;color:var(--ink)!important}
+html[data-palette] .paper,html[data-palette] body:has(#card){background-color:var(--paper)!important;background-blend-mode:multiply}
+html[data-palette] :is(bodycopy,.works-tools,.thumbnail .title,.caption h1,[data-block-id],h2){color:var(--ink)!important}
+html[data-palette] :is(nav,header a){color:var(--nav)!important}
+html[data-palette] :is(bodycopy h1,bodycopy h1 a,.marquee_inner a,#like,.work-tabs button[aria-pressed=true],a.edit-work){color:var(--accent)!important}
+html[data-palette] :is(small,.caption small,.work-year,.work-medium,.work-kind,figcaption,.tag-badge){color:var(--muted)!important}
+html[data-palette] :is(.tag-badge,.works-tools input,.works-tools select,.works [data-view=list] .thumbnail){border-color:var(--line)!important}
+html[data-palette] :is(#actions button,#end button,.works-tools input){color:var(--ink)}
+html[data-palette] ::selection{background:var(--accent);color:var(--paper)}
