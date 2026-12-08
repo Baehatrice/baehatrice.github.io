@@ -1,3 +1,11 @@
+if (document.body.matches('.project') && document.querySelector('script[src$="work-detail.js"]')) {
+  const back = document.querySelector('nav a[href="index.html"]');
+  if (back) {
+    back.textContent = '← Back';
+    back.setAttribute('href', 'Works.html');
+  }
+}
+
 for (const gallery of document.querySelectorAll('.slick-slider')) {
   const slides = [...gallery.querySelectorAll('.slick-slide:not(.slick-cloned)')];
   if (!slides.length) continue;
