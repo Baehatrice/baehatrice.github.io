@@ -23,7 +23,7 @@ function drawNavigation(doc,rows,select){
  if(page&&page!=='works')SiteLayout.preparePage(document);
  const source='/site-design.json';
  Promise.all([studioConfig.then(live=>live?{ok:true,json:()=>live.design}:fetch(source)),new Promise(resolve=>window.addEventListener('DOMContentLoaded',resolve,{once:true}))]).then(async ([r])=>{if(!r.ok)return;let state=await r.json();state=state||{};
- if(page==='works'&&state.pages?.works){const conf=state.pages.works,sort=document.querySelector('#sort');if(sort)sort.value=conf.order==='date'?'date':'custom';document.querySelector('button[data-view='+ (conf.view==='list'?'list':'grid')+']')?.click()}
+ if(page==='works'&&state.pages?.works&&!document.querySelector('#catalog')?.dataset.visitorView){const conf=state.pages.works,sort=document.querySelector('#sort');if(sort)sort.value=conf.order==='date'?'date':'custom';document.querySelector('button[data-view='+ (['cinema','editorial','list'].includes(conf.view)?conf.view:'grid')+']')?.click()}
  const projectId=new URLSearchParams(location.search).get('id')||route;
  const work=(window.initialWorks||[]).find(v=>v.id.toLowerCase()===projectId.toLowerCase());
  drawNavigation(document,state.navigation?.[document.body.classList.contains('project')?'detail':'site']);
@@ -32,5 +32,6 @@ function drawNavigation(doc,rows,select){
  if(work&&!page){const root=document.querySelector('bodycopy'),id=work.presentation?.template||state.assignments?.[work.id]||'original',t=state.templates?.[id]||SiteLayout.presets[id];if(root)SiteLayout.layout(root,t,work)}
  }).catch(()=>{});
 })();
+
 
 
