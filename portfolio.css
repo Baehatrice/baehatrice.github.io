@@ -83,3 +83,24 @@ main { padding-top:3.92rem; }
 .thumbnail .title,.gallery_image_caption { font-family:Arial,'Malgun Gothic',sans-serif; }
 .portfolio-slideshow .gallery_card_image { display:flex; justify-content:center; align-items:center; }
 .project-hero{display:block;width:100%;height:clamp(220px,49vw,640px);object-fit:cover;margin:0 0 2rem}.project-intro p,.project-paragraph{white-space:pre-wrap}.project-intro:empty{display:none}.project-facts{display:grid;grid-template-columns:auto 1fr;gap:.35em 1.5em;margin:1.5em 0}.project-facts dt{opacity:.65}.project-facts dd{margin:0}.project-flip summary{cursor:pointer;padding:1em 0}.project-flip[open] .project-intro{animation:reveal .28s ease-out}@keyframes reveal{from{transform:perspective(1000px) rotateX(-10deg);opacity:.2}}@media(prefers-reduced-motion:reduce){.project-flip[open] .project-intro{animation:none}}[data-copy-align=right] .project-paragraph{text-align:right}.edit-work-link{display:block;width:max-content;margin:3em auto 1em;font:12px Arial;color:#666}
+
+/* Size the landing composition against both viewport dimensions. */
+html:has(body.home){font-size:clamp(10px,min(.81vw,1.7svh),19px)}
+body.home nav{height:auto;min-height:3rem;padding:1rem;gap:.4rem;font-size:clamp(11px,1.275rem,21px)}
+nav>a:nth-child(3):has(+.discover-entry:last-child),nav>a:nth-child(3):last-child{justify-self:end}
+body.home main{padding-top:clamp(32px,5.5svh,64px);min-height:100svh}
+.home .page,.home bodycopy{min-height:0!important}
+.home bodycopy>[grid-row]{margin:0}
+.home bodycopy>br,.home bodycopy>[grid-col]:empty,.home bodycopy>[grid-row] br{display:none}
+.home bodycopy h1{font-size:min(6.4rem,15vw,15svh)!important;line-height:1.05;margin:0}
+.home bodycopy>[grid-row]:has(h1){padding-top:clamp(4px,7svh,90px);padding-bottom:clamp(4px,5svh,60px)}
+.home bodycopy>[grid-row]:has(.portfolio-slideshow),.home bodycopy>[grid-row]:has(.studio-home-gallery){justify-content:center;padding-top:clamp(4px,2svh,28px)}
+.home [grid-row]:has(.portfolio-slideshow)>[grid-col="3"]{display:none}
+.home .portfolio-slideshow img,.home .studio-home-gallery img{height:min(50svh,65vw)!important;max-height:100%;object-fit:contain}
+.home .measure-toggle{position:fixed;bottom:6px;right:8px;margin:0}
+@media(max-width:760px){body.home nav{font-size:clamp(11px,2.8vw,14px)}.home bodycopy h1{font-size:min(15vw,15svh)!important}}
+
+
+@media(min-width:761px){html:has(body:is(.works,.project)){font-size:clamp(10px,.81vw,19px)}}
+body:is(.works,.project) nav:not(.work-navigation){height:auto;min-height:3rem;padding:1rem;font-size:clamp(11px,1.275rem,21px)}
+.works .works-tools{font-size:max(12px,.86rem)}
